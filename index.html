@@ -1,0 +1,89 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>SpamGuard AI — Message review</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="{{ url_for('home') }}">SpamGuard AI</a>
+    <span>Message review</span>
+  </header>
+  <main>
+    <div class="page-heading">
+      <p class="eyebrow">A closer look at your inbox</p>
+      <h1>Make sense of a message</h1>
+      <p>Check whether an English message looks like normal conversation, advertising, or potential spam.</p>
+    </div>
+    <div class="workspace">
+      <section class="composer" aria-labelledby="input-heading">
+        <div class="section-heading">
+          <h2 id="input-heading">Your message</h2><span class="meta">01 / Input</span>
+        </div>
+        <form method="post" action="{{ url_for('home') }}">
+          <label for="message">Paste the text you want to check</label>
+          <textarea id="message" name="message" maxlength="5000" required
+            aria-describedby="message-help{% if error %} message-error{% endif %}"
+            {% if error %}aria-invalid="true"{% endif %}
+            placeholder="Enter a message here…">{{ message }}</textarea>
+          <p id="message-help" class="input-help">English messages · Up to 5,000 characters</p>
+          <div class="actions">
+            <button type="submit">Analyze message <span aria-hidden="true">→</span></button>
+            <a class="clear-link" href="{{ url_for('home') }}">Clear</a>
+          </div>
+          {% if error %}<p id="message-error" class="error" role="alert">{{ error }}</p>{% endif %}
+        </form>
+      </section>
+      <section class="review{% if result %} {{ result }}{% endif %}" aria-labelledby="result-heading">
+        <div class="section-heading">
+          <h2 id="result-heading">Message assessment</h2><span class="meta">02 / Result</span>
+        </div>
+        {% if result %}
+        <div class="result" role="status">
+          <p class="result-label"><span class="category-marker" aria-hidden="true"></span>Predicted category</p>
+          <h3>{{ {'normal': 'Normal message', 'advertisement': 'Advertisement', 'spam': 'Potential spam'}[result] }}</h3>
+          <p class="result-description">{{ {
+            'normal': 'The text most closely resembles a personal or transactional message.',
+            'advertisement': 'The text most closely resembles a promotional message.',
+            'spam': 'The text most closely resembles suspicious or deceptive messaging.'
+          }[result] }}</p>
+          <div class="scores" aria-label="Model scores by category">
+            {% for label, score in scores %}
+            <div class="score-row{% if label == result %} selected{% endif %}">
+              <div class="score-label"><label for="score-{{ label }}">{{ label|capitalize }}</label><span>{{ '%.1f'|format(score) }}%</span></div>
+              <progress id="score-{{ label }}" max="100" value="{{ score }}">{{ score }}%</progress>
+            </div>
+            {% endfor %}
+          </div>
+          <p class="assessment-note">Uncalibrated model scores, not safety guarantees.</p>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <div class="message-symbol" aria-hidden="true"><span></span><span></span><span></span></div>
+          <h3>Ready when you are</h3>
+          <p>Add a message and select Analyze message to see its predicted category and model scores.</p>
+        </div>
+        {% endif %}
+      </section>
+    </div>
+    <footer>
+      <div class="footer-meta"><span>Educational prototype</span><span>Trained on synthetic examples · English messages only</span></div>
+      <div class="footer-details">
+        <div>
+          <h2>Disclaimer</h2>
+          <p>This is a prototype for educational purposes only. The model's predictions should not be used as the sole basis for making decisions.</p>
+          <p>For more information, please refer to the <a href="https://github.com/govindupadhyay9777">documentation</a>.</p>
+        </div>
+        <div class="developer-credit">
+          <span>Developed by</span>
+          <a href="https://github.com/govindupadhyay9777">Govind Upadhyay <span aria-hidden="true">↗</span></a>
+          <span>GitHub: @govindupadhyay9777</span>
+        </div>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
